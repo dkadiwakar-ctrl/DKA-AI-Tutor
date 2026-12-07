@@ -1,0 +1,370 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b78">
+<title>DKA AI TUTOR</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6fc;color:#17243a;font-family:Arial,sans-serif}
+header{background:linear-gradient(130deg,#123b78,#287ce5);color:white;padding:25px 18px;border-radius:0 0 24px 24px}
+header small{letter-spacing:2px}
+header h1{margin:12px 0 5px;font-size:27px}
+main{padding:15px;padding-bottom:90px}
+section{display:none}
+section.active{display:block}
+.card{background:white;padding:16px;border-radius:15px;margin-bottom:13px;box-shadow:0 3px 12px #142d500c}
+h2{font-size:20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{padding:16px;min-height:105px}
+.tile span{font-size:27px}
+.tile b{display:block;margin-top:8px}
+small,.muted{color:#708099;font-size:12px}
+input,select,textarea{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #d7e1ef;border-radius:9px;font-size:15px}
+button{background:#2475dd;color:white;border:0;border-radius:9px;padding:12px 16px;font-weight:bold;cursor:pointer}
+.secondary{background:#eaf2ff;color:#174783}
+nav{position:fixed;bottom:0;background:white;width:100%;display:flex;justify-content:space-around;padding:9px 2px}
+nav button{background:white;color:#456078;padding:8px 5px;font-size:11px}
+nav button.active{background:#eaf2ff;color:#1765c2}
+.task{padding:10px;border-bottom:1px solid #eee}
+.task input{width:auto;margin-right:8px}
+#chat{height:240px;overflow:auto;background:#f5f8ff;padding:10px;border-radius:10px;margin-bottom:10px}
+.msg{background:white;padding:10px;border-radius:10px;margin:7px 0;font-size:14px}
+.mine{background:#dceaff}
+canvas{width:100%;height:210px;background:white;border:2px dashed #9cb4d4;border-radius:10px;touch-action:none}
+.answer{padding:10px;background:#f0f5ff;border-radius:9px;margin:7px 0}
+</style>
+</head>
+<body>
+
+<header>
+<small>DKA SOFTWARE STORE</small>
+<h1>DKA AI TUTOR</h1>
+Your Personal Digital Tuition Teacher
+</header>
+
+<main>
+
+<section id="home" class="active">
+<div class="card">
+<small>STUDENT DASHBOARD</small>
+<h2 id="welcome">Welcome, Student!</h2>
+<label>Student Name</label>
+<input id="student" placeholder="Enter your name">
+<label>Select Class</label>
+<select id="class">
+<option>Class 1</option><option>Class 2</option>
+<option>Class 3</option><option>Class 4</option>
+<option>Class 5</option><option>Class 6</option>
+<option>Class 7</option><option>Class 8</option>
+<option>Class 9</option><option>Class 10</option>
+<option>Class 11</option><option>Class 12</option>
+</select>
+<button onclick="saveProfile()">Save Profile</button>
+</div>
+
+<h2>My Learning Centre</h2>
+<div class="grid">
+<div class="card tile" onclick="show('teacher')">
+<span>👩‍🏫</span><b>AI Teacher</b><small>Ask questions</small>
+</div>
+<div class="card tile" onclick="show('homework')">
+<span>📚</span><b>Homework</b><small>Daily practice</small>
+</div>
+<div class="card tile" onclick="show('writing')">
+<span>✍️</span><b>Handwriting</b><small>Improve writing</small>
+</div>
+<div class="card tile" onclick="show('test')">
+<span>📝</span><b>Online Test</b><small>Test your knowledge</small>
+</div>
+</div>
+<div class="card">
+<h3>Daily Learning Reminder</h3>
+<p class="muted">Study every day and practise regularly to improve your skills.</p>
+</div>
+</section>
+
+<section id="teacher">
+<h2>👩‍🏫 Personal Teacher</h2>
+<div class="card">
+<div id="chat">
+<div class="msg">Namaste! Welcome to DKA AI TUTOR. Ask me a study question.</div>
+</div>
+<input id="question" placeholder="Type your question">
+<button onclick="ask()">Ask Question</button>
+<button class="secondary" onclick="readAnswer()">🔊 Speak Answer</button>
+<p class="muted">Demo teaching mode. Live AI answers require a secure AI backend connection.</p>
+</div>
+</section>
+
+<section id="homework">
+<h2>📚 Homework Centre</h2>
+<div class="card">
+<label>Subject</label>
+<select id="subject">
+<option>Maths</option><option>Science</option>
+<option>English</option><option>Hindi</option>
+<option>Computer</option><option>Social Science</option>
+</select>
+<label>Homework</label>
+<textarea id="work" placeholder="Enter homework task"></textarea>
+<button onclick="addHomework()">Add Homework</button>
+</div>
+<div class="card">
+<h3>My Homework</h3>
+<div id="homeworkList"></div>
+<p id="homeworkProgress" class="muted"></p>
+</div>
+</section>
+
+<section id="writing">
+<h2>✍️ Handwriting Teacher</h2>
+<div class="card">
+<label>Writing Practice</label>
+<select id="writingType" onchange="changeSample()">
+<option>अ आ इ ई उ ऊ</option>
+<option>क ख ग घ च छ</option>
+<option>A B C D E F</option>
+<option>a b c d e f</option>
+<option>1 2 3 4 5 6 7 8 9 10</option>
+<option>The quick brown fox jumps over the lazy dog.</option>
+</select>
+<div id="sample" style="font-size:22px;text-align:center;padding:15px;color:#6283ad">अ आ इ ई उ ऊ</div>
+<p class="muted">Trace and practise the letters below.</p>
+<canvas id="pad"></canvas>
+<br><br>
+<button class="secondary" onclick="clearPad()">Clear</button>
+<button onclick="saveWriting()">Save Practice</button>
+<p id="writingMessage" class="muted"></p>
+</div>
+</section>
+
+<section id="test">
+<h2>📝 Maths Practice Test</h2>
+<div class="card">
+<h3 id="questionText">What is 5 + 7?</h3>
+<input id="answer" type="number" placeholder="Enter your answer">
+<button onclick="checkAnswer()">Check Answer</button>
+<button class="secondary" onclick="newQuestion()">Next Question</button>
+<p id="result"></p>
+<p id="score">Score: 0</p>
+</div>
+</section>
+
+<section id="parent">
+<h2>👨‍👩‍👧 Parent Dashboard</h2>
+<div class="card">
+<h3>Learning Progress</h3>
+<p id="parentName">Student: Not registered</p>
+<p id="parentHomework">Homework: 0 completed</p>
+<p id="parentScore">Test Score: 0</p>
+<button onclick="refreshParent()">Refresh Report</button>
+</div>
+</section>
+
+</main>
+
+<nav>
+<button class="active" onclick="show('home',this)">🏠<br>Home</button>
+<button onclick="show('teacher',this)">👩‍🏫<br>Teacher</button>
+<button onclick="show('homework',this)">📚<br>Homework</button>
+<button onclick="show('writing',this)">✍️<br>Writing</button>
+<button onclick="show('parent',this)">👨‍👩‍👧<br>Parents</button>
+</nav>
+
+<script>
+const $=id=>document.getElementById(id);
+
+function show(id,btn){
+document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+$(id).classList.add('active');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+if(btn)btn.classList.add('active');
+}
+
+function saveProfile(){
+let name=$('student').value.trim();
+if(!name){alert('Enter student name');return;}
+localStorage.setItem('dka_student',name);
+localStorage.setItem('dka_class',$('class').value);
+$('welcome').textContent='Welcome, '+name+'!';
+alert('Student profile saved!');
+refreshParent();
+}
+
+if(localStorage.getItem('dka_student')){
+$('student').value=localStorage.getItem('dka_student');
+$('class').value=localStorage.getItem('dka_class')||'Class 1';
+$('welcome').textContent='Welcome, '+localStorage.getItem('dka_student')+'!';
+}
+
+function getHomework(){
+return JSON.parse(localStorage.getItem('dka_homework')||'[]');
+}
+
+function addHomework(){
+let task=$('work').value.trim();
+if(!task){alert('Enter homework');return;}
+let list=getHomework();
+list.push({subject:$('subject').value,task:task,done:false});
+localStorage.setItem('dka_homework',JSON.stringify(list));
+$('work').value='';
+renderHomework();
+}
+
+function renderHomework(){
+let list=getHomework();
+$('homeworkList').innerHTML='';
+list.forEach((item,index)=>{
+let div=document.createElement('div');
+div.className='task';
+let cb=document.createElement('input');
+cb.type='checkbox';
+cb.checked=item.done;
+cb.onchange=()=>{
+list[index].done=cb.checked;
+localStorage.setItem('dka_homework',JSON.stringify(list));
+renderHomework();
+};
+let span=document.createElement('span');
+span.textContent=item.subject+' - '+item.task;
+div.append(cb,span);
+$('homeworkList').append(div);
+});
+let done=list.filter(x=>x.done).length;
+$('homeworkProgress').textContent=done+' of '+list.length+' homework completed';
+refreshParent();
+}
+renderHomework();
+
+let lastAnswer='';
+
+function ask(){
+let q=$('question').value.trim();
+if(!q)return;
+let chat=$('chat');
+let user=document.createElement('div');
+user.className='msg mine';
+user.textContent=q;
+chat.append(user);
+
+let reply='';
+let m=q.match(/(\d+)\s*([+*/-])\s*(\d+)/);
+
+if(m){
+let a=Number(m[1]),b=Number(m[3]);
+if(m[2]==='+')reply='Answer: '+(a+b)+'. Add the numbers step by step.';
+if(m[2]==='-')reply='Answer: '+(a-b)+'. Subtract the second number from the first.';
+if(m[2]==='*')reply='Answer: '+(a*b)+'. Multiplication means repeated addition.';
+if(m[2]==='/')reply=b?'Answer: '+(a/b)+'. Division means sharing equally.':'Cannot divide by zero.';
+}else{
+reply='Good question! Read it carefully. First identify what the question is asking, then try to solve it step by step. This app needs its AI service connection for personalised answers.';
+}
+
+lastAnswer=reply;
+let box=document.createElement('div');
+box.className='msg';
+box.textContent=reply;
+chat.append(box);
+$('question').value='';
+chat.scrollTop=chat.scrollHeight;
+}
+
+function readAnswer(){
+if(!lastAnswer){alert('Ask a question first');return;}
+if('speechSynthesis' in window){
+speechSynthesis.cancel();
+speechSynthesis.speak(new SpeechSynthesisUtterance(lastAnswer));
+}else alert('Speech is not supported on this device.');
+}
+
+let canvas=$('pad'),ctx=canvas.getContext('2d');
+let drawing=false;
+
+function resizePad(){
+let r=canvas.getBoundingClientRect();
+let d=window.devicePixelRatio||1;
+canvas.width=r.width*d;
+canvas.height=210*d;
+ctx.setTransform(d,0,0,d,0,0);
+ctx.lineWidth=3;
+ctx.lineCap='round';
+ctx.strokeStyle='#173b70';
+}
+resizePad();
+
+function position(e){
+let r=canvas.getBoundingClientRect();
+return {x:e.clientX-r.left,y:e.clientY-r.top};
+}
+
+canvas.addEventListener('pointerdown',e=>{
+drawing=true;
+canvas.setPointerCapture(e.pointerId);
+let p=position(e);
+ctx.beginPath();
+ctx.moveTo(p.x,p.y);
+});
+
+canvas.addEventListener('pointermove',e=>{
+if(!drawing)return;
+let p=position(e);
+ctx.lineTo(p.x,p.y);
+ctx.stroke();
+});
+
+canvas.addEventListener('pointerup',()=>drawing=false);
+canvas.addEventListener('pointercancel',()=>drawing=false);
+
+function clearPad(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+}
+
+function changeSample(){
+$('sample').textContent=$('writingType').value;
+}
+
+function saveWriting(){
+localStorage.setItem('dka_writing',canvas.toDataURL());
+$('writingMessage').textContent='Practice saved on this device. Keep practising daily!';
+}
+
+let a=5,b=7,score=0;
+
+function newQuestion(){
+a=Math.floor(Math.random()*10)+1;
+b=Math.floor(Math.random()*10)+1;
+$('questionText').textContent='What is '+a+' + '+b+'?';
+$('answer').value='';
+$('result').textContent='';
+}
+
+function checkAnswer(){
+let value=$('answer').value;
+if(value===''){alert('Enter answer');return;}
+if(Number(value)===a+b){
+score++;
+$('result').textContent='Correct! Excellent work!';
+}else{
+$('result').textContent='Try again. Hint: Count '+a+' more after '+b+'.';
+}
+$('score').textContent='Score: '+score;
+localStorage.setItem('dka_score',score);
+refreshParent();
+}
+
+function refreshParent(){
+let name=localStorage.getItem('dka_student')||'Not registered';
+let list=getHomework();
+let done=list.filter(x=>x.done).length;
+$('parentName').textContent='Student: '+name;
+$('parentHomework').textContent='Homework: '+done+' of '+list.length+' completed';
+$('parentScore').textContent='Test Score: '+(localStorage.getItem('dka_score')||0);
+}
+newQuestion();
+refreshParent();
+</script>
+</body>
+</html>
